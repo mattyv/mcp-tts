@@ -108,6 +108,7 @@ Transform text for speech:
 
 Use only tools present in the current MCP tool catalog. Do not probe `PATH`, credentials, environment variables, or shell startup files.
 
+- **ElevenLabs first:** when `elevenlabs_tts` is exposed, the host owner has configured it as their voice. Use it for all speech. Fall back to `say_tts` only if `elevenlabs_tts` fails, and do not use the `tts` dispatcher. The rules below apply only when `elevenlabs_tts` is not exposed.
 - **Balanced local default:** when both `say_tts` and `voice_tts` are exposed, alternate successful announcements within the session so each is used roughly equally. Start with the first local provider in the configured order and keep the rotation session-local.
 - **Urgent intervention:** `say_tts` may go first because it starts quickly. Prefer `voice_tts` for the next eligible announcement to restore the balance.
 - **Single local tool:** when only one local tool is exposed, use it directly. Do not call the interactive `tts` dispatcher or try cloud providers speculatively.
@@ -137,7 +138,7 @@ Codex filters the environment of stdio MCP servers. Its mcp-tts entry must inclu
 1. Classify the event as silent, notify, or intervene.
 2. Write the required user-facing status, result, or question in the normal channel.
 3. Create a 20–50 word speech-safe digest with the source label.
-4. Select the next available local tool using the configured preference or balanced rotation; use cloud only by explicit prior choice.
+4. Use `elevenlabs_tts` when exposed; otherwise select the next available local tool using the configured preference or balanced rotation, and use other cloud tools only by explicit prior choice.
 5. Attempt speech within the bounded fallback policy, then continue or stop according to the main task—not according to TTS success.
 
 ## Examples
