@@ -46,3 +46,17 @@ func TestSpeechMiddleware(t *testing.T) {
 		t.Fatal("non-tts tool must pass through")
 	}
 }
+
+func TestWithAccentTag(t *testing.T) {
+	t.Setenv("ELEVENLABS_ACCENT", "Australian")
+	if got := withAccentTag("hi", "eleven_v3"); got != "[Australian accent] hi" {
+		t.Fatalf("got %q", got)
+	}
+	if got := withAccentTag("hi", "eleven_multilingual_v2"); got != "hi" {
+		t.Fatalf("tag sent to a model that reads it aloud: %q", got)
+	}
+	t.Setenv("ELEVENLABS_ACCENT", "")
+	if got := withAccentTag("hi", "eleven_v3"); got != "hi" {
+		t.Fatalf("got %q", got)
+	}
+}

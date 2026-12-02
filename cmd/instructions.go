@@ -1,6 +1,9 @@
 package cmd
 
-import "os"
+import (
+	"os"
+	"strings"
+)
 
 // serverInstructions returns the instructions sent to every client on connect.
 // They tell the model how to use the speech tools: which tool to prefer, speak
@@ -23,3 +26,13 @@ const speechGuide = `These tools speak aloud. Use them like a colleague's runnin
 // ttsReminder is appended to each successful speech result, because clients
 // do not always surface server instructions.
 const ttsReminder = "Reminder: now write what you just said as a visible note starting with 🔊, before any details."
+
+// withAccentTag prefixes an eleven_v3 audio tag such as "[Australian accent]"
+// when ELEVENLABS_ACCENT is set. Older models read tags aloud, so they are left alone.
+func withAccentTag(text, modelID string) string {
+	accent := strings.TrimSpace(os.Getenv("ELEVENLABS_ACCENT"))
+	if accent == "" || !strings.HasPrefix(modelID, "eleven_v3") {
+		return text
+	}
+	return "[" + accent + " accent] " + text
+}

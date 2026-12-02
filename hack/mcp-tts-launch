@@ -8,6 +8,8 @@ fi
 unset key
 # Full volume, so speech stands out over music (server default is 0.5).
 export MCP_TTS_VOLUME="${MCP_TTS_VOLUME:-1}"
+# Accent tag for every ElevenLabs line (eleven_v3 only). Set empty to turn it off.
+export ELEVENLABS_ACCENT="${ELEVENLABS_ACCENT-Australian}"
 # Voice per session. Claude Code passes CLAUDE_CODE_SESSION_ID (kept on --resume); other
 # clients fall back to the parent process. Each session keeps its voice in a small file;
 # a new session takes the first voice no live session is using. An explicit

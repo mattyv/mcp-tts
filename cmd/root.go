@@ -615,7 +615,7 @@ Designed to be used with the MCP (Model Context Protocol).`,
 			// caller, then hand playback off to the background.
 			url := fmt.Sprintf("https://api.elevenlabs.io/v1/text-to-speech/%s/stream", voiceID)
 			params := ElevenLabsParams{
-				Text:    text,
+				Text:    withAccentTag(text, modelID),
 				ModelID: modelID,
 				VoiceSettings: SynthesisOptions{
 					Stability:       0.5, // Must be 0.0 (Creative), 0.5 (Natural), or 1.0 (Robust)
