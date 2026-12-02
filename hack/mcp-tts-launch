@@ -23,7 +23,13 @@ voices=(
   bIHbv24MWmeRgasZH58o  # Will, relaxed young male
 )
 if [[ -z "${ELEVENLABS_VOICE_ID:-}" ]]; then
-  dir="${HOME}/.cache/mcp-tts/voices"
+  # Same directory as the speech lock (Go's os.UserCacheDir), so other speakers such as
+  # AI Pair can register their voice here too.
+  if [[ "$(uname)" == "Darwin" ]]; then
+    dir="${HOME}/Library/Caches/mcp-tts/voices"
+  else
+    dir="${XDG_CACHE_HOME:-${HOME}/.cache}/mcp-tts/voices"
+  fi
   mkdir -p "${dir}"
   find "${dir}" -type f -mtime +30 -delete 2>/dev/null
   f="${dir}/${CLAUDE_CODE_SESSION_ID:-ppid-${PPID}}"
