@@ -1,0 +1,44 @@
+#!/bin/bash
+# Starts mcp-tts with API keys read from the macOS Keychain, so no config file
+# holds them. A missing entry only leaves that provider off.
+key="$(security find-generic-password -a "${USER}" -s mcp-tts-elevenlabs -w 2>/dev/null)"
+if [[ -n "${key}" ]]; then
+  export ELEVENLABS_API_KEY="${key}"
+fi
+unset key
+# Full volume, so speech stands out over music (server default is 0.5).
+export MCP_TTS_VOLUME="${MCP_TTS_VOLUME:-1}"
+# Voice per session. Claude Code passes CLAUDE_CODE_SESSION_ID (kept on --resume); other
+# clients fall back to the parent process. Each session keeps its voice in a small file;
+# a new session takes the first voice no live session is using. An explicit
+# ELEVENLABS_VOICE_ID still wins.
+voices=(
+  IKne3meq5aSn9XLyUdCD  # Charlie, Australian male
+  Xb7hH8MSUJpSbSDYk0k2  # Alice, British female
+  nPczCjzI2devNBz1zQrb  # Brian, deep American male
+  cgSgspJ2msm6clMCkdW9  # Jessica, bright female
+  JBFqnCBsd6RMkjVDRZzb  # George, warm British male
+  bIHbv24MWmeRgasZH58o  # Will, relaxed young male
+)
+if [[ -z "${ELEVENLABS_VOICE_ID:-}" ]]; then
+  dir="${HOME}/.cache/mcp-tts/voices"
+  mkdir -p "${dir}"
+  find "${dir}" -type f -mtime +30 -delete 2>/dev/null
+  f="${dir}/${CLAUDE_CODE_SESSION_ID:-ppid-${PPID}}"
+  voice="$(sed -n 1p "${f}" 2>/dev/null)"
+  if [[ -z "${voice}" ]]; then
+    # ponytail: no lock, two sessions starting in the same instant may share a voice.
+    used="$(for g in "${dir}"/*; do pid="$(sed -n 2p "${g}" 2>/dev/null)"; [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null && sed -n 1p "${g}"; done)"
+    for v in "${voices[@]}"; do
+      grep -qx "${v}" <<<"${used}" || { voice="${v}"; break; }
+    done
+    # All voices in use: hash the session so it still gets a stable one.
+    [[ -z "${voice}" ]] && voice="${voices[$(( $(cksum <<<"${f}" | cut -d' ' -f1) % ${#voices[@]} ))]}"
+  fi
+  # $$ survives the exec below, so it is the server's own pid.
+  printf '%s\n%s\n' "${voice}" "$$" >"${f}"
+  export ELEVENLABS_VOICE_ID="${voice}"
+fi
+# Skip speech while the system is muted (local patch in ~/Code/mcp-tts, cmd/mute.go).
+export MCP_TTS_SKIP_WHEN_MUTED=1
+exec "$(dirname "$0")/mcp-tts" "$@"

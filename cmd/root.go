@@ -472,7 +472,8 @@ Designed to be used with the MCP (Model Context Protocol).`,
 		}
 		capabilities := &mcp.ServerCapabilities{}
 		capabilities.AddExtension(skillsExtension, nil)
-		s := mcp.NewServer(impl, &mcp.ServerOptions{Capabilities: capabilities})
+		s := mcp.NewServer(impl, &mcp.ServerOptions{Capabilities: capabilities, Instructions: serverInstructions})
+		s.AddReceivingMiddleware(speechMiddleware)
 		if err := addSkill(s, embeddedFiles); err != nil {
 			return fmt.Errorf("publishing the bundled speak skill: %w", err)
 		}
