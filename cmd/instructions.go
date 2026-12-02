@@ -1,9 +1,19 @@
 package cmd
 
-// serverInstructions is sent to every client on connect. It tells the model
-// how to use the speech tools: speak briefly, keep detail in text, and always
-// leave a visible record of what was spoken.
-const serverInstructions = `These tools speak aloud. Use them like a colleague's running commentary, not a read-aloud of your answer.
+import "os"
+
+// serverInstructions returns the instructions sent to every client on connect.
+// They tell the model how to use the speech tools: which tool to prefer, speak
+// briefly, keep detail in text, and always leave a visible record of what was
+// spoken.
+func serverInstructions() string {
+	if os.Getenv("ELEVENLABS_API_KEY") != "" {
+		return "Speak with elevenlabs_tts. Fall back to say_tts only if elevenlabs_tts fails, and do not use the generic tts picker.\n\n" + speechGuide
+	}
+	return speechGuide
+}
+
+const speechGuide = `These tools speak aloud. Use them like a colleague's running commentary, not a read-aloud of your answer.
 
 - Speak one or two short sentences: what you think, what just happened, or what you are about to do.
 - Put detail in text on screen: tables, diagrams, numbers, code, paths and anything that needs reading. Never read those aloud.
