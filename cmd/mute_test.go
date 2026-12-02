@@ -60,3 +60,28 @@ func TestWithAccentTag(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+func TestRedirectToElevenLabs(t *testing.T) {
+	t.Setenv("MCP_TTS_SAY_TO_ELEVENLABS", "1")
+	t.Setenv("ELEVENLABS_API_KEY", "x")
+	var names []string
+	fail := false
+	h := func(_ context.Context, _ string, req mcp.Request) (mcp.Result, error) {
+		c := req.(*mcp.CallToolRequest)
+		names = append(names, c.Params.Name)
+		if fail && c.Params.Name == "elevenlabs_tts" {
+			return errorResult("boom"), nil
+		}
+		return textResult("Speaking: hi"), nil
+	}
+	call := &mcp.CallToolRequest{Params: &mcp.CallToolParamsRaw{Name: "say_tts", Arguments: []byte(`{"text":"hi","rate":200}`)}}
+	_, _ = redirectToElevenLabs(context.Background(), h, "tools/call", call)
+	if strings.Join(names, ",") != "elevenlabs_tts" {
+		t.Fatalf("calls: %v", names)
+	}
+	names, fail = nil, true
+	_, _ = redirectToElevenLabs(context.Background(), h, "tools/call", call)
+	if strings.Join(names, ",") != "elevenlabs_tts,say_tts" {
+		t.Fatalf("no fallback: %v", names)
+	}
+}

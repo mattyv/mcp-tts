@@ -43,4 +43,6 @@ if [[ -z "${ELEVENLABS_VOICE_ID:-}" ]]; then
 fi
 # Skip speech while the system is muted (local patch in ~/Code/mcp-tts, cmd/mute.go).
 export MCP_TTS_SKIP_WHEN_MUTED=1
+# Send say_tts calls to ElevenLabs (macOS voice only if ElevenLabs fails); some clients ignore the instructions.
+export MCP_TTS_SAY_TO_ELEVENLABS=1
 exec "$(dirname "$0")/mcp-tts" "$@"
